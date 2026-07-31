@@ -153,3 +153,5 @@ Diagnosis in **[#6427](https://github.com/superplanehq/superplane/issues/6427)**
   <a href="https://sholaayeni.xyz">sholaayeni.xyz</a> ·
   <a href="mailto:ayenisholah@gmail.com">ayenisholah@gmail.com</a>
 </p>
+
+<!-- profile -->
