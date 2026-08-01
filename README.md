@@ -128,11 +128,15 @@ Multi-tenant funding-rate arbitrage platform. **Rust** control plane with Binanc
 
 ## 🔧 Open Source
 
-**[superplanehq/superplane#6428](https://github.com/superplanehq/superplane/pull/6428)** — found and fixed a **self-deadlock in the WebSocket hub**.
+Two concurrency bugs I found and fixed in **[superplanehq/superplane](https://github.com/superplanehq/superplane)**, the open-source engine for agentic engineering. Each was reported with a reproduction before the patch, and every test added fails against `main`.
 
-`BroadcastAll` held a read lock while evicting stalled clients, and eviction takes the write lock. `sync.RWMutex` isn't reentrant, so the broadcasting goroutine blocked on itself *forever, while still holding the read lock* — one backgrounded browser tab froze real-time updates for every user on the pod, silently.
+**[#6428](https://github.com/superplanehq/superplane/pull/6428) — self-deadlock in the WebSocket hub** · [issue #6427](https://github.com/superplanehq/superplane/issues/6427)
 
-Diagnosis in **[#6427](https://github.com/superplanehq/superplane/issues/6427)** with a goroutine dump, and the first tests that package has ever had — three of which hang against `main`.
+`BroadcastAll` held a read lock while evicting stalled clients, and eviction takes the write lock. `sync.RWMutex` isn't reentrant, so the broadcasting goroutine blocked on itself *forever, while still holding the read lock* — one backgrounded browser tab silently froze real-time updates for every user on the pod. Diagnosed with a goroutine dump; ships the first tests that package has ever had, three of which hang against `main`.
+
+**[#6463](https://github.com/superplanehq/superplane/pull/6463) — agent turns that time out were recorded as successful** · [issue #6462](https://github.com/superplanehq/superplane/issues/6462)
+
+`isContextCancel` matched `DeadlineExceeded` as well as `Canceled`, and the function imposing the 15-minute turn deadline used it to decide whether the stream's error was worth keeping. So a long agent turn returned `nil` — indistinguishable from success. The session went idle, no terminal event was published, and the chat hung on "thinking" forever. The stuck-session sweeper couldn't recover it either: it only scans rows still `streaming`, and this one was now `idle`.
 
 ---
 
